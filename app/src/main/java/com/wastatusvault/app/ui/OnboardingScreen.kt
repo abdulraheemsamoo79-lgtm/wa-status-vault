@@ -190,8 +190,8 @@ fun ConnectCard(
                 )
                 Text(
                     text = when {
-                        !installed -> "$appName is not installed on this phone."
                         connected -> "Status folder connected."
+                        !installed -> "Could not detect $appName — tap Connect and pick the folder if it exists."
                         else -> "Status folder not connected yet."
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -220,17 +220,14 @@ fun ConnectCard(
                         }
                     }
                 }
-                installed -> {
+                else -> {
+                    // Never dead-end on the install check: it is only a
+                    // hint. Even when detection fails (dual apps, mod
+                    // variants, visibility quirks) the .Statuses folder
+                    // may still exist, so Connect always opens the picker.
                     PrimaryButton(
                         text = "Connect",
                         onClick = { onConnectClick(source) }
-                    )
-                }
-                else -> {
-                    PrimaryButton(
-                        text = "Connect",
-                        onClick = {},
-                        enabled = false
                     )
                 }
             }

@@ -55,7 +55,6 @@ import com.wastatusvault.app.data.OpenStatusTreeContract
 import com.wastatusvault.app.data.StatusFolders
 import com.wastatusvault.app.data.StatusItem
 import com.wastatusvault.app.data.StatusSource
-import com.wastatusvault.app.data.isPackageInstalled
 import com.wastatusvault.app.data.toStatusItem
 import com.wastatusvault.app.ui.AppViewModel
 import com.wastatusvault.app.ui.OnboardingScreen
@@ -125,16 +124,14 @@ private fun VaultApp() {
     }
 
     val onConnectClick: (StatusSource) -> Unit = { source ->
-        val packageName = StatusFolders.packageFor(source)
-        if (!context.isPackageInstalled(packageName)) {
-            vm.postMessage("${StatusFolders.displayName(source)} is not installed on this phone.")
-        } else {
-            val launcher = if (source == StatusSource.WHATSAPP) waLauncher else wbLauncher
-            try {
-                launcher.launch(StatusFolders.initialTreeUri(source))
-            } catch (e: Exception) {
-                vm.postMessage("Could not open the folder picker. Please try again.")
-            }
+        // Always open the picker. The install check is only a hint for the
+        // onboarding subtitle — gating the launch on it dead-ended users
+        // whenever package detection failed (Android 11+ visibility).
+        val launcher = if (source == StatusSource.WHATSAPP) waLauncher else wbLauncher
+        try {
+            launcher.launch(StatusFolders.initialTreeUri(source))
+        } catch (e: Exception) {
+            vm.postMessage("Could not open the folder picker. Please try again.")
         }
     }
 

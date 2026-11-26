@@ -3,7 +3,6 @@ package com.wastatusvault.app.data
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.result.contract.ActivityResultContract
@@ -43,7 +42,10 @@ fun Context.isPackageInstalled(packageName: String): Boolean =
     try {
         packageManager.getPackageInfo(packageName, 0)
         true
-    } catch (e: PackageManager.NameNotFoundException) {
+    } catch (e: Exception) {
+        // NameNotFoundException, SecurityException from package-visibility
+        // filtering, or anything else: detection is a hint only, it must
+        // never crash or block the connect flow.
         false
     }
 

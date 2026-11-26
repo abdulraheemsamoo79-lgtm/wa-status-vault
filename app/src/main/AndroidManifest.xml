@@ -7,6 +7,29 @@
          - Saving writes through MediaStore into the app's own gallery
            folders, which needs no permission on Android 10+. -->
 
+    <!-- Android 11+ package visibility: without these declarations,
+         PackageManager cannot see WhatsApp / WhatsApp Business at all and
+         every install check fails, even when the apps are installed. The
+         intent declarations cover the share/repost and wa.me link targets
+         this app resolves. -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <application
         android:name=".VaultApplication"
         android:allowBackup="true"
