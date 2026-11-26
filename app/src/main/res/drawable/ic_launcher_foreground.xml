@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher mark (Style C - WhatsApp Fresh): solid WhatsApp-green rounded
+     square with a white download arrow. No gradients anywhere. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M32,24 h44 a8,8 0 0,1 8,8 v44 a8,8 0 0,1 -8,8 h-44 a8,8 0 0,1 -8,-8 v-44 a8,8 0 0,1 8,-8 z"
+        android:fillColor="#FF00A884" />
+
+    <path
+        android:pathData="M54,35 v23 M43,48 l11,11 11,-11"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:pathData="M40,71 h28"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+</vector>
