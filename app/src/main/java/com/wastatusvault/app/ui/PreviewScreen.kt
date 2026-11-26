@@ -170,10 +170,10 @@ fun PreviewScreen(
                 } else {
                     PrimaryButton(
                         text = if (alreadySaved) "Saved" else "Save",
-                        icon = null,
+                        onClick = { onSave(current) },
                         enabled = !alreadySaved,
                         modifier = Modifier.weight(1f)
-                    ) { onSave(current) }
+                    )
                 }
                 PreviewActionButton(
                     icon = Icons.Rounded.Repeat,
