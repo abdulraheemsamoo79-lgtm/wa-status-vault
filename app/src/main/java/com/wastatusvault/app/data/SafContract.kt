@@ -25,13 +25,22 @@ object StatusFolders {
             "Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses"
         }
 
+    /** Breadcrumb shown in the pre-picker guide, e.g. "Android → media → …". */
+    fun pickerPathText(source: StatusSource): String =
+        folderPath(source).replace("/", " → ")
+
     /**
-     * Tree URI that makes the system folder picker open directly on the
-     * right .Statuses folder, so the user only taps "Use this folder".
+     * Initial URI that makes the system folder picker open directly on
+     * the right .Statuses folder, so the user only taps "Use this folder".
+     *
+     * This must be a DOCUMENT uri (…/document/primary%3A…), not a tree
+     * uri: several DocumentsUI builds ignore the tree form of
+     * EXTRA_INITIAL_URI and fall back to the storage root, where Android
+     * then refuses selection with "Can't use this folder".
      */
     fun initialTreeUri(source: StatusSource): Uri {
         val documentId = "primary:${folderPath(source)}"
-        return DocumentsContract.buildTreeDocumentUri(
+        return DocumentsContract.buildDocumentUri(
             "com.android.externalstorage.documents",
             documentId
         )

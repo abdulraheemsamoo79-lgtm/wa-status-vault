@@ -58,6 +58,7 @@ import com.wastatusvault.app.data.StatusSource
 import com.wastatusvault.app.data.toStatusItem
 import com.wastatusvault.app.ui.AppViewModel
 import com.wastatusvault.app.ui.OnboardingScreen
+import com.wastatusvault.app.ui.PickerGuideDialog
 import com.wastatusvault.app.ui.PreviewScreen
 import com.wastatusvault.app.ui.SavedScreen
 import com.wastatusvault.app.ui.StatusesScreen
@@ -123,7 +124,12 @@ private fun VaultApp() {
         if (uri != null) vm.onTreeGranted(StatusSource.BUSINESS, uri)
     }
 
-    val onConnectClick: (StatusSource) -> Unit = { source ->
+    // Tapping Connect first shows a short guide: some phones open the
+    // picker at the storage root instead of the Statuses folder, so the
+    // user needs the tap-by-tap path before the picker appears.
+    var guideSource by remember { mutableStateOf<StatusSource?>(null) }
+
+    val launchPicker: (StatusSource) -> Unit = { source ->
         // Always open the picker. The install check is only a hint for the
         // onboarding subtitle — gating the launch on it dead-ended users
         // whenever package detection failed (Android 11+ visibility).
@@ -134,6 +140,8 @@ private fun VaultApp() {
             vm.postMessage("Could not open the folder picker. Please try again.")
         }
     }
+
+    val onConnectClick: (StatusSource) -> Unit = { source -> guideSource = source }
 
     BackHandler(enabled = preview != null) { preview = null }
 
@@ -253,6 +261,18 @@ private fun VaultApp() {
                     }
                 }
             }
+        }
+
+        val pendingGuide = guideSource
+        if (pendingGuide != null) {
+            PickerGuideDialog(
+                source = pendingGuide,
+                onOpenPicker = {
+                    guideSource = null
+                    launchPicker(pendingGuide)
+                },
+                onCancel = { guideSource = null }
+            )
         }
 
         val currentPreview = preview

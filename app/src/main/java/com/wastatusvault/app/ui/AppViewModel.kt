@@ -75,11 +75,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             postMessage("Permission was not saved. Please connect the folder again.")
             return
         }
-        prefs.setTreeUri(source, uri)
-        if (source == StatusSource.WHATSAPP) _waConnected.value = true else _wbConnected.value = true
-        _source.value = source
-        postMessage("${if (source == StatusSource.WHATSAPP) "WhatsApp" else "WhatsApp Business"} connected.")
-        refreshStatuses()
+        // Wrong-folder guard: only mark the source connected when the
+        // grant really is (or contains) the WhatsApp Statuses folder.
+        viewModelScope.launch {
+            val valid = withContext(Dispatchers.IO) { repo.isStatusesFolder(uri) }
+            if (!valid) {
+                try {
+                    app.contentResolver.releasePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (e: Exception) {
+                    // Best-effort release; nothing was saved either way.
+                }
+                postMessage(
+                    "That folder is not the WhatsApp Statuses folder. " +
+                        "Tap Connect again and choose the .Statuses folder."
+                )
+                return@launch
+            }
+            prefs.setTreeUri(source, uri)
+            if (source == StatusSource.WHATSAPP) {
+                _waConnected.value = true
+            } else {
+                _wbConnected.value = true
+            }
+            _source.value = source
+            postMessage(
+                "${if (source == StatusSource.WHATSAPP) "WhatsApp" else "WhatsApp Business"} connected."
+            )
+            refreshStatuses()
+        }
     }
 
     fun disconnect(source: StatusSource) {

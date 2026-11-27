@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import com.wastatusvault.app.data.StatusSource
 import com.wastatusvault.app.data.isPackageInstalled
 import com.wastatusvault.app.ui.theme.VaultGreen
 import com.wastatusvault.app.ui.theme.VaultGreenBright
+import com.wastatusvault.app.ui.theme.VaultSurface
 import com.wastatusvault.app.ui.theme.VaultSurfaceVariant
 import com.wastatusvault.app.ui.theme.VaultTextMuted
 import com.wastatusvault.app.ui.theme.VaultTextPrimary
@@ -233,4 +235,47 @@ fun ConnectCard(
             }
         }
     }
+}
+
+/**
+ * Pre-picker guide, shown before every SAF launch (onboarding connect
+ * cards and the Tools reconnect entries). Some phones open the picker
+ * at the storage root instead of the Statuses folder, so the user gets
+ * the tap-by-tap path before the picker appears.
+ */
+@Composable
+fun PickerGuideDialog(
+    source: StatusSource,
+    onOpenPicker: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        containerColor = VaultSurface,
+        title = {
+            Text(
+                text = "One quick step",
+                style = MaterialTheme.typography.titleLarge,
+                color = VaultTextPrimary
+            )
+        },
+        text = {
+            Text(
+                text = "The folder picker will open. If it does not open on the " +
+                    "Statuses folder, tap your way in: " +
+                    StatusFolders.pickerPathText(source) +
+                    " — then tap USE THIS FOLDER.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = VaultTextMuted
+            )
+        },
+        confirmButton = {
+            PrimaryButton(text = "Open picker", onClick = onOpenPicker)
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) {
+                Text(text = "Cancel", color = VaultTextMuted)
+            }
+        }
+    )
 }

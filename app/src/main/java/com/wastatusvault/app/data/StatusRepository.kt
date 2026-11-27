@@ -27,12 +27,95 @@ class StatusRepository(private val context: Context) {
     // Reading statuses from a connected folder
     // ------------------------------------------------------------------
 
+    /**
+     * Folder names that can appear on the path from a nearby grant down
+     * to the real .Statuses folder (compared lower-cased).
+     */
+    private val chainFolderNames = setOf(
+        ".statuses", "media", "whatsapp", "whatsapp business",
+        "com.whatsapp", "com.whatsapp.w4b", "android"
+    )
+
+    /**
+     * Forgiving folder resolution: the user may have granted the
+     * .Statuses folder itself, or a folder above it (Media, WhatsApp,
+     * com.whatsapp, Android/media, even Android). Walk down the known
+     * chain — child "WhatsApp"/"WhatsApp Business" -> "Media" ->
+     * ".Statuses", or child "Media" -> ".Statuses", or a direct child
+     * ".Statuses" — and return the real statuses folder. If no
+     * .Statuses folder is found, returns [root] unchanged.
+     */
+    fun resolveStatusesRoot(root: DocumentFile): DocumentFile {
+        if (root.name == ".Statuses") return root
+        // Breadth-first descent, following only known chain folders so a
+        // grant of a huge tree (e.g. the storage root) stays cheap.
+        val queue = ArrayDeque<Pair<DocumentFile, Int>>()
+        queue.add(root to 0)
+        while (queue.isNotEmpty()) {
+            val (dir, depth) = queue.removeFirst()
+            if (depth >= 5) continue
+            val children = try {
+                dir.listFiles()
+            } catch (e: Exception) {
+                continue
+            }
+            for (child in children) {
+                try {
+                    if (!child.isDirectory) continue
+                    if (child.name == ".Statuses") return child
+                    val lower = child.name?.lowercase(Locale.US)
+                    if (lower != null && lower in chainFolderNames) {
+                        queue.add(child to depth + 1)
+                    }
+                } catch (e: Exception) {
+                    // One unreadable folder must not break the search.
+                    continue
+                }
+            }
+        }
+        return root
+    }
+
+    /** True when [dir] directly holds at least one image or video file. */
+    private fun folderHasMedia(dir: DocumentFile): Boolean {
+        val children = try {
+            dir.listFiles()
+        } catch (e: Exception) {
+            return false
+        }
+        for (child in children) {
+            try {
+                if (!child.isFile) continue
+                val name = child.name ?: continue
+                if (name.startsWith(".")) continue
+                val mime = child.type ?: mimeFromName(name) ?: continue
+                if (mime.startsWith("image") || mime.startsWith("video")) return true
+            } catch (e: Exception) {
+                continue
+            }
+        }
+        return false
+    }
+
+    /**
+     * Validates a freshly granted tree: it counts as the statuses folder
+     * when it resolves to a folder named ".Statuses", or when the
+     * resolved folder directly contains image/video files.
+     */
+    fun isStatusesFolder(treeUri: Uri): Boolean {
+        val tree = DocumentFile.fromTreeUri(context, treeUri) ?: return false
+        if (!tree.canRead()) return false
+        val resolved = resolveStatusesRoot(tree)
+        return resolved.name == ".Statuses" || folderHasMedia(resolved)
+    }
+
     fun listStatuses(treeUri: Uri): List<StatusItem> {
         val tree = DocumentFile.fromTreeUri(context, treeUri) ?: return emptyList()
         if (!tree.canRead()) return emptyList()
+        val root = resolveStatusesRoot(tree)
 
         val items = mutableListOf<StatusItem>()
-        for (file in tree.listFiles()) {
+        for (file in root.listFiles()) {
             try {
                 if (!file.isFile) continue
                 val name = file.name ?: continue

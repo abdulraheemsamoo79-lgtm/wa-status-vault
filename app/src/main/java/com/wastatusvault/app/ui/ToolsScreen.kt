@@ -97,7 +97,7 @@ fun ToolsScreen(
                             color = VaultTextPrimary
                         )
                         Text(
-                            text = "Version 1.0",
+                            text = "Version 1.0.2",
                             style = MaterialTheme.typography.bodySmall,
                             color = VaultTextMuted
                         )
